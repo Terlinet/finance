@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'home_screen.dart';
 import '../widgets/terlinet_logo.dart';
+import '../widgets/infinite_gif_widget.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -75,7 +76,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Left Logo with circulating particles & larger bank-finance.gif below it
+                  // Top Left Logo with circulating particles & infinite looping GIF below it
                   Align(
                     alignment: Alignment.topLeft,
                     child: Column(
@@ -85,10 +86,9 @@ class _SplashScreenState extends State<SplashScreen> {
                         const SizedBox(height: 10),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/bank-finance.gif',
+                          child: const InfiniteGifWidget(
+                            assetPath: 'assets/bank-finance.gif',
                             height: 110,
-                            fit: BoxFit.contain,
                           ),
                         ),
                       ],
