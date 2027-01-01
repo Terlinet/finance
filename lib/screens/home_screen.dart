@@ -17,6 +17,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   List<Expense> _expenses = [];
   List<Saving> _savings = [];
   bool _isLoading = true;
+  String _storagePath = 'Carregando caminho...';
 
   String _selectedPeriod = 'Este Mês';
 
@@ -29,9 +30,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _loadData() async {
     final data = await FinanceStorageService.loadData();
+    final path = await FinanceStorageService.getLocalStoragePath();
     setState(() {
       _expenses = List<Expense>.from(data['expenses']);
       _savings = List<Saving>.from(data['savings']);
+      _storagePath = path;
       _isLoading = false;
     });
   }
@@ -265,10 +268,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
         actions: [
-          // Explicit Export Button with label
+          // Explicit Export Button
           TextButton.icon(
-            onPressed: () {
-              FinanceStorageService.exportAndShareCsv(_expenses, _savings);
+            onPressed: () async {
+              try {
+                final savedPath = await FinanceStorageService.exportAndShareCsv(_expenses, _savings);
+                if (context.mounted && savedPath != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Planilha exportada com sucesso!\nCaminho: $savedPath'),
+                      duration: const Duration(seconds: 6),
+                      backgroundColor: Colors.teal,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Erro ao exportar: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
             },
             icon: const Icon(Icons.share_rounded, color: Colors.teal),
             label: const Text('Exportar', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
@@ -296,18 +319,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       body: Column(
         children: [
-          // Local storage info banner
+          // Local storage info banner with visible path
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: Colors.teal.shade50,
             child: Row(
               children: [
-                const Icon(Icons.smartphone, size: 16, color: Colors.teal),
+                const Icon(Icons.folder_shared, size: 16, color: Colors.teal),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '💾 Dados salvos automaticamente no armazenamento do dispositivo',
-                    style: TextStyle(fontSize: 12, color: Colors.teal.shade800, fontWeight: FontWeight.w600),
+                    '📁 Dados salvos no dispositivo em: $_storagePath',
+                    style: TextStyle(fontSize: 11, color: Colors.teal.shade900, fontWeight: FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -457,7 +481,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               subtitle: Text('Guardado • ${DateFormat('dd/MM/yyyy').format(item.date)}'),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
-                                children: [
+                                    children: [
                                   Text(
                                     currencyFormat.format(item.amount),
                                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
