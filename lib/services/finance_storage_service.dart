@@ -6,6 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import '../models/finance_model.dart';
+import 'package:web/web.dart' as web;
+import 'dart:js_interop';
 
 class FinanceStorageService {
   static const String _expensesKey = 'terlinet_expenses_key';
@@ -18,8 +20,9 @@ class FinanceStorageService {
     await prefs.setString(_expensesKey, expensesJson);
     await prefs.setString(_savingsKey, savingsJson);
 
-    // Automatically update and save the CSV file in the Documents/terlinet gastos folder
-    await saveCsvToDocumentsFolder(expenses, savings);
+    if (!kIsWeb) {
+      await saveCsvToDocumentsFolder(expenses, savings);
+    }
   }
 
   static Future<Map<String, dynamic>> loadData() async {
@@ -45,7 +48,7 @@ class FinanceStorageService {
 
   static Future<String> getDocumentsFolderPath() async {
     if (kIsWeb) {
-      return r'C:\Users\Documents\terlinet gastos (Web)';
+      return r'Pasta de Downloads do Navegador (Versão Web)';
     }
     try {
       final docDir = await getApplicationDocumentsDirectory();
@@ -55,7 +58,7 @@ class FinanceStorageService {
       }
       return targetDir.path;
     } catch (e) {
-      return r'C:\Users\Documents\terlinet gastos';
+      return r'C:\Users\acer\Documents\terlinet gastos';
     }
   }
 
@@ -82,13 +85,32 @@ class FinanceStorageService {
     buffer.writeln('TOTAL GUARDADO,,${totalSaved.toStringAsFixed(2)},');
 
     if (kIsWeb) {
-      return r'C:\Users\Documents\terlinet gastos\terlinet_controle_gastos.csv (Web)';
+      _downloadCsvWeb('terlinet_controle_gastos.csv', buffer.toString());
+      return 'Pasta de Downloads do seu Navegador (Web)';
     } else {
       final folderPath = await getDocumentsFolderPath();
       final filePath = '$folderPath${Platform.pathSeparator}terlinet_controle_gastos.csv';
       final file = File(filePath);
       await file.writeAsString(buffer.toString(), encoding: utf8);
       return filePath;
+    }
+  }
+
+  static void _downloadCsvWeb(String filename, String content) {
+    try {
+      final bytes = utf8.encode(content);
+      final blob = web.Blob([bytes.toJS].toJS, web.BlobPropertyBag(type: 'text/csv;charset=utf-8'));
+      final url = web.URL.createObjectURL(blob);
+      final anchor = web.document.createElement('a') as web.HTMLAnchorElement
+        ..href = url
+        ..style.display = 'none'
+        ..download = filename;
+      web.document.body!.appendChild(anchor);
+      anchor.click();
+      web.document.body!.removeChild(anchor);
+      web.URL.revokeObjectURL(url);
+    } catch (e) {
+      debugPrint("Error downloading file on web: $e");
     }
   }
 
@@ -101,8 +123,6 @@ class FinanceStorageService {
         text: 'Planilha de Controle Financeiro - TerlineT',
         subject: 'Relatorio Financeiro TerlineT',
       );
-    } else {
-      await Share.share('Relatorio Financeiro TerlineT', subject: 'Relatorio Financeiro TerlineT');
     }
 
     return filePath;
