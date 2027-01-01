@@ -366,6 +366,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
 
+          // Upper Central Comparison Chart
+          FinancialComparisonChart(
+            totalSpent: _totalSpent,
+            totalSaved: _totalSaved,
+          ),
+
           // Summary Cards Container
           Container(
             padding: const EdgeInsets.all(16.0),
@@ -544,6 +550,109 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         },
         icon: const Icon(Icons.add),
         label: const Text('Adicionar'),
+      ),
+    );
+  }
+}
+
+class FinancialComparisonChart extends StatelessWidget {
+  const FinancialComparisonChart({
+    super.key,
+    required this.totalSpent,
+    required this.totalSaved,
+  });
+
+  final double totalSpent;
+  final double totalSaved;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = totalSpent + totalSaved;
+    final spentRatio = total > 0 ? totalSpent / total : 0.0;
+    final savedRatio = total > 0 ? totalSaved / total : 0.0;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.teal.withValues(alpha: 0.2)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                '📊 Balanço Gráfico (Gastos vs Guardados)',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.teal),
+              ),
+              Text(
+                total > 0 ? '${(savedRatio * 100).toStringAsFixed(1)}% guardado' : 'Sem dados',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: savedRatio >= 0.5 ? Colors.green : Colors.orange,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              height: 12,
+              child: total == 0
+                  ? LinearProgressIndicator(
+                      value: 0,
+                      backgroundColor: Colors.grey.shade200,
+                    )
+                  : Row(
+                      children: [
+                        if (spentRatio > 0)
+                          Expanded(
+                            flex: (spentRatio * 100).round().clamp(1, 100),
+                            child: Container(color: Colors.red.shade400),
+                          ),
+                        if (savedRatio > 0)
+                          Expanded(
+                            flex: (savedRatio * 100).round().clamp(1, 100),
+                            child: Container(color: Colors.green.shade500),
+                          ),
+                      ],
+                    ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(width: 8, height: 8, decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle)),
+                  const SizedBox(width: 4),
+                  const Text('Gastos', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                ],
+              ),
+              Row(
+                children: [
+                  Container(width: 8, height: 8, decoration: BoxDecoration(color: Colors.green.shade500, shape: BoxShape.circle)),
+                  const SizedBox(width: 4),
+                  const Text('Guardados', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
