@@ -17,6 +17,9 @@ class FinanceStorageService {
     final savingsJson = jsonEncode(savings.map((s) => s.toJson()).toList());
     await prefs.setString(_expensesKey, expensesJson);
     await prefs.setString(_savingsKey, savingsJson);
+
+    // Automatically update and save the CSV file in the Documents/terlinet gastos folder
+    await saveCsvToDocumentsFolder(expenses, savings);
   }
 
   static Future<Map<String, dynamic>> loadData() async {
@@ -56,7 +59,7 @@ class FinanceStorageService {
     }
   }
 
-  static Future<String?> exportAndShareCsv(List<Expense> expenses, List<Saving> savings) async {
+  static Future<String> saveCsvToDocumentsFolder(List<Expense> expenses, List<Saving> savings) async {
     final buffer = StringBuffer();
     buffer.writeln('=== RELATORIO FINANCEIRO TERLINET ===');
     buffer.writeln('Tipo,Descricao/Categoria,Valor (R\$),Data');
@@ -79,29 +82,29 @@ class FinanceStorageService {
     buffer.writeln('TOTAL GUARDADO,,${totalSaved.toStringAsFixed(2)},');
 
     if (kIsWeb) {
-      try {
-        final path = 'terlinet_controle_gastos.csv';
-        final file = File(path);
-        await file.writeAsString(buffer.toString(), encoding: utf8);
-        await Share.shareXFiles([XFile(path)], text: 'Planilha de Controle Financeiro - TerlineT');
-        return r'C:\Users\Documents\terlinet gastos\terlinet_controle_gastos.csv';
-      } catch (e) {
-        await Share.share(buffer.toString(), subject: 'Relatorio Financeiro TerlineT');
-        return r'C:\Users\Documents\terlinet gastos\terlinet_controle_gastos.csv';
-      }
+      return r'C:\Users\Documents\terlinet gastos\terlinet_controle_gastos.csv (Web)';
     } else {
       final folderPath = await getDocumentsFolderPath();
-      final filePath = '$folderPath${Platform.pathSeparator}terlinet_controle_gastos_${DateTime.now().millisecondsSinceEpoch}.csv';
+      final filePath = '$folderPath${Platform.pathSeparator}terlinet_controle_gastos.csv';
       final file = File(filePath);
       await file.writeAsString(buffer.toString(), encoding: utf8);
+      return filePath;
+    }
+  }
 
+  static Future<String?> exportAndShareCsv(List<Expense> expenses, List<Saving> savings) async {
+    final filePath = await saveCsvToDocumentsFolder(expenses, savings);
+
+    if (!kIsWeb) {
       await Share.shareXFiles(
         [XFile(filePath)],
         text: 'Planilha de Controle Financeiro - TerlineT',
         subject: 'Relatorio Financeiro TerlineT',
       );
-
-      return filePath;
+    } else {
+      await Share.share('Relatorio Financeiro TerlineT', subject: 'Relatorio Financeiro TerlineT');
     }
+
+    return filePath;
   }
 }

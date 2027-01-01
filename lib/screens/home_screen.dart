@@ -268,6 +268,34 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
         actions: [
+          // Explicit Save Button
+          TextButton.icon(
+            onPressed: () async {
+              try {
+                final savedPath = await FinanceStorageService.saveCsvToDocumentsFolder(_expenses, _savings);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Planilha salva com sucesso!\nCaminho: $savedPath'),
+                      duration: const Duration(seconds: 5),
+                      backgroundColor: Colors.green.shade700,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Erro ao salvar: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.save_rounded, color: Colors.green),
+            label: const Text('Salvar', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+          ),
           // Explicit Export Button
           TextButton.icon(
             onPressed: () async {
@@ -276,8 +304,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 if (context.mounted && savedPath != null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Planilha exportada com sucesso!\nSalvo em: $savedPath'),
-                      duration: const Duration(seconds: 6),
+                      content: Text('Planilha exportada!\nSalvo em: $savedPath'),
+                      duration: const Duration(seconds: 5),
                       backgroundColor: Colors.teal,
                     ),
                   );
