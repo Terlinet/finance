@@ -32,24 +32,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     setState(() {
       _expenses = List<Expense>.from(data['expenses']);
       _savings = List<Saving>.from(data['savings']);
-
-      // If empty for the first time, add sample initial data
-      if (_expenses.isEmpty && _savings.isEmpty) {
-        _expenses.add(Expense(
-          id: '1',
-          title: 'Supermercado',
-          amount: 350.50,
-          category: 'Alimentação',
-          date: DateTime.now(),
-        ));
-        _savings.add(Saving(
-          id: '1',
-          note: 'Reserva de Emergência',
-          amount: 500.00,
-          date: DateTime.now(),
-        ));
-        _saveToStorage();
-      }
+      // Starts completely empty (zeroed out) for new users as requested
       _isLoading = false;
     });
   }
