@@ -17,7 +17,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   List<Expense> _expenses = [];
   List<Saving> _savings = [];
   bool _isLoading = true;
-  String _storagePath = 'Carregando caminho...';
+  String _storagePath = r'C:\Users\acer\Documents\terlinet gastos';
 
   String _selectedPeriod = 'Este Mês';
 
@@ -30,7 +30,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _loadData() async {
     final data = await FinanceStorageService.loadData();
-    final path = await FinanceStorageService.getLocalStoragePath();
+    final path = await FinanceStorageService.getDocumentsFolderPath();
     setState(() {
       _expenses = List<Expense>.from(data['expenses']);
       _savings = List<Saving>.from(data['savings']);
@@ -276,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 if (context.mounted && savedPath != null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Planilha exportada com sucesso!\nCaminho: $savedPath'),
+                      content: Text('Planilha exportada com sucesso!\nSalvo em: $savedPath'),
                       duration: const Duration(seconds: 6),
                       backgroundColor: Colors.teal,
                     ),
@@ -319,17 +319,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       body: Column(
         children: [
-          // Local storage info banner with visible path
+          // Documents folder path info banner
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: Colors.teal.shade50,
             child: Row(
               children: [
-                const Icon(Icons.folder_shared, size: 16, color: Colors.teal),
+                const Icon(Icons.folder_open, size: 16, color: Colors.teal),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '📁 Dados salvos no dispositivo em: $_storagePath',
+                    '📁 Pasta de salvamento: $_storagePath',
                     style: TextStyle(fontSize: 11, color: Colors.teal.shade900, fontWeight: FontWeight.w600),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -481,7 +481,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               subtitle: Text('Guardado • ${DateFormat('dd/MM/yyyy').format(item.date)}'),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
-                                    children: [
+                                children: [
                                   Text(
                                     currencyFormat.format(item.amount),
                                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),

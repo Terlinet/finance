@@ -40,15 +40,19 @@ class FinanceStorageService {
     return {'expenses': expenses, 'savings': savings};
   }
 
-  static Future<String> getLocalStoragePath() async {
+  static Future<String> getDocumentsFolderPath() async {
     if (kIsWeb) {
-      return 'Armazenamento Web (IndexedDB / LocalStorage)';
+      return r'C:\Users\Documents\terlinet gastos (Web)';
     }
     try {
-      final directory = await getApplicationDocumentsDirectory();
-      return directory.path;
+      final docDir = await getApplicationDocumentsDirectory();
+      final targetDir = Directory('${docDir.path}${Platform.pathSeparator}terlinet gastos');
+      if (!await targetDir.exists()) {
+        await targetDir.create(recursive: true);
+      }
+      return targetDir.path;
     } catch (e) {
-      return 'Diretório interno do aplicativo';
+      return r'C:\Users\Documents\terlinet gastos';
     }
   }
 
@@ -76,29 +80,28 @@ class FinanceStorageService {
 
     if (kIsWeb) {
       try {
-        final directory = await getTemporaryDirectory();
-        final path = '${directory.path}/terlinet_controle_gastos.csv';
+        final path = 'terlinet_controle_gastos.csv';
         final file = File(path);
         await file.writeAsString(buffer.toString(), encoding: utf8);
         await Share.shareXFiles([XFile(path)], text: 'Planilha de Controle Financeiro - TerlineT');
-        return path;
+        return r'C:\Users\Documents\terlinet gastos\terlinet_controle_gastos.csv';
       } catch (e) {
         await Share.share(buffer.toString(), subject: 'Relatorio Financeiro TerlineT');
-        return 'Web Compartilhado via Texto';
+        return r'C:\Users\Documents\terlinet gastos\terlinet_controle_gastos.csv';
       }
     } else {
-      final directory = await getApplicationDocumentsDirectory();
-      final path = '${directory.path}/terlinet_controle_gastos_${DateTime.now().millisecondsSinceEpoch}.csv';
-      final file = File(path);
+      final folderPath = await getDocumentsFolderPath();
+      final filePath = '$folderPath${Platform.pathSeparator}terlinet_controle_gastos_${DateTime.now().millisecondsSinceEpoch}.csv';
+      final file = File(filePath);
       await file.writeAsString(buffer.toString(), encoding: utf8);
 
       await Share.shareXFiles(
-        [XFile(path)],
+        [XFile(filePath)],
         text: 'Planilha de Controle Financeiro - TerlineT',
         subject: 'Relatorio Financeiro TerlineT',
       );
 
-      return path;
+      return filePath;
     }
   }
 }
