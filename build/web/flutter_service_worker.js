@@ -3,9 +3,10 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"assets/AssetManifest.bin": "2f277c15590227277da5444a10c8772d",
-"assets/AssetManifest.bin.json": "8f2f0301a0b4616a5bb700d0aa98d90f",
-"assets/AssetManifest.json": "3f971b2e5667e4e7e40ae321bb8923c6",
+const RESOURCES = {"assets/AssetManifest.bin": "b3d447ec5714934d78cf384670265bf5",
+"assets/AssetManifest.bin.json": "200b79493ecb102a6290328f2fee330b",
+"assets/AssetManifest.json": "011ef1adee8a27a9967b198233d32a5f",
+"assets/assets/bank-finance.gif": "abf7aee7eb120f77505802f2957283e5",
 "assets/assets/images/logo.png": "6cc4e1a62f7747ff602d98598f44751f",
 "assets/assets/videos/financa2.mp4": "1c29c6e5c1dde582c019ad2f576b5c8b",
 "assets/FontManifest.json": "dc3d03800ccca4601324923c0b1d6d57",
@@ -27,14 +28,14 @@ const RESOURCES = {"assets/AssetManifest.bin": "2f277c15590227277da5444a10c8772d
 "canvaskit/skwasm_st.wasm": "56c3973560dfcbf28ce47cebe40f3206",
 "favicon.png": "5dcef449791fa27946b3d35ad8803796",
 "flutter.js": "76f08d47ff9f5715220992f993002504",
-"flutter_bootstrap.js": "9960701557dd2c445fff9aecd5abaa4e",
+"flutter_bootstrap.js": "2948a3ec1f854c5a386346ba417558b5",
 "icons/Icon-192.png": "ac9a721a12bbc803b44f645561ecb1e1",
 "icons/Icon-512.png": "96e752610906ba2a93c65f8abe1645f1",
 "icons/Icon-maskable-192.png": "c457ef57daa1d16f64b27b786ec2ea3c",
 "icons/Icon-maskable-512.png": "301a7604d45b3e739efc881eb04896ea",
 "index.html": "2deaf108db2be2e78492349ba85744a3",
 "/": "2deaf108db2be2e78492349ba85744a3",
-"main.dart.js": "aeef2048acbbd512d35ab49ee95bdfc7",
+"main.dart.js": "3785ebce621316d10faddc9a532b0bbf",
 "manifest.json": "870b288ea8fbcf2f36f49f24c8b89c28",
 "preview.png": "a1ac389668c9aca46a330d572081a8e4",
 "version.json": "51838a43162f72b0c504d2b14848238a"};
