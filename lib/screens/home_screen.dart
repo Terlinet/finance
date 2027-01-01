@@ -32,7 +32,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     setState(() {
       _expenses = List<Expense>.from(data['expenses']);
       _savings = List<Saving>.from(data['savings']);
-      // Starts completely empty (zeroed out) for new users as requested
       _isLoading = false;
     });
   }
@@ -266,12 +265,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.share_rounded),
-            tooltip: 'Exportar Planilha (WhatsApp/Outros)',
+          // Explicit Export Button with label
+          TextButton.icon(
             onPressed: () {
               FinanceStorageService.exportAndShareCsv(_expenses, _savings);
             },
+            icon: const Icon(Icons.share_rounded, color: Colors.teal),
+            label: const Text('Exportar', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
           ),
           PopupMenuButton<String>(
             initialValue: _selectedPeriod,
@@ -296,6 +296,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       body: Column(
         children: [
+          // Local storage info banner
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Colors.teal.shade50,
+            child: Row(
+              children: [
+                const Icon(Icons.smartphone, size: 16, color: Colors.teal),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '💾 Dados salvos automaticamente no armazenamento do dispositivo',
+                    style: TextStyle(fontSize: 12, color: Colors.teal.shade800, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           // Summary Cards Container
           Container(
             padding: const EdgeInsets.all(16.0),
@@ -473,7 +491,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           }
         },
         icon: const Icon(Icons.add),
-        label: Text(_tabController.index == 0 ? 'Adicionar Gasto' : 'Guardar Dinheiro'),
+        label: const Text('Adicionar'),
       ),
     );
   }
