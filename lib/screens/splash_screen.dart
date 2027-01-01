@@ -75,19 +75,19 @@ class _SplashScreenState extends State<SplashScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Left Logo with circulating particles & bank-finance.gif below it
+                  // Top Left Logo with circulating particles & larger bank-finance.gif below it
                   Align(
                     alignment: Alignment.topLeft,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const TerlineTLogoWidget(scale: 0.75),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 10),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
                             'assets/bank-finance.gif',
-                            height: 48,
+                            height: 110,
                             fit: BoxFit.contain,
                           ),
                         ),
